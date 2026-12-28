@@ -12,6 +12,11 @@ RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/wh
 
 COPY app/ ./app/
 COPY src/ ./src/
-COPY models/ ./models/
-
+RUN apt-get update && apt-get install -y --no-install-recommends curl unzip \
+    && curl -fL https://github.com/saisahithi1707/ticketrouter/releases/download/model-v1.0.0/ticketrouter-model-v1.zip -o /tmp/model.zip \
+    && mkdir -p models \
+    && unzip -q /tmp/model.zip -d models \
+    && rm /tmp/model.zip \
+    && apt-get purge -y --auto-remove curl unzip \
+    && rm -rf /var/lib/apt/lists/*
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
